@@ -1,0 +1,38 @@
+/* Ndeze Natidja, MMBT : « Ambiance » (décembre 2026).
+   Couche chargée en dernier : elle touche tous les écrans.
+   1. Fond profond avec lueurs douces (la couleur choisie en haut à droite, bleu-vert à gauche), fixe.
+   2. Cartes et panneaux en « verre » : légèrement transparents, filet clair de 1 px, sans ombre lourde.
+   3. Grands titres fins (sauf l'attestation, document officiel, qui garde son écriture).
+   4. Les fenêtres (attestation, comparateur...) restent pleines et lisibles. */
+
+:root[data-theme='light'] {
+  --plein: #fffdf7;
+  --bg: #f3efe6;
+  --bg-grad: radial-gradient(70% 45% at 100% 0%, color-mix(in srgb, var(--p-500) 16%, transparent), transparent 72%),
+             radial-gradient(55% 45% at 0% 35%, rgb(40 130 150 / 0.10), transparent 72%),
+             radial-gradient(70% 40% at 60% 100%, color-mix(in srgb, var(--p-500) 10%, transparent), transparent 75%);
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-2: rgb(255 255 255 / 0.45);
+  --border: rgb(40 30 10 / 0.09);
+  --shadow-sm: none; --shadow: none;
+}
+:root[data-theme='dark'] {
+  --plein: #0f1915;
+  --bg: #050a08;
+  --bg-grad: radial-gradient(70% 45% at 100% 0%, color-mix(in srgb, var(--p-500) 26%, transparent), transparent 72%),
+             radial-gradient(55% 45% at 0% 35%, rgb(40 130 150 / 0.16), transparent 72%),
+             radial-gradient(70% 40% at 60% 100%, color-mix(in srgb, var(--p-700) 22%, transparent), transparent 75%);
+  --surface: rgb(255 255 255 / 0.045);
+  --surface-2: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.09);
+  --shadow-sm: none; --shadow: none;
+}
+body { background-size: 100% 100vh; }
+.stat, .card, .panel, .filters, .classement, .etab, .autorisation, .notice { border-radius: 24px; }
+
+/* Ce qui passe au-dessus du reste reste plein. */
+.modal__panel, .sheet, .certificate, .selecteur, .bottomnav, .header { --surface: var(--plein); --surface-2: color-mix(in srgb, var(--plein) 90%, var(--text) 10%); }
+
+/* Écriture : titres et chiffres plus fins (l'attestation garde son style officiel). */
+.hero__title { font-weight: 300; letter-spacing: -0.035em; }
+.stat__value { font-weight: 300; letter-spacing: -0.03em; }
