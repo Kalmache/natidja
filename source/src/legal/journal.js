@@ -5,6 +5,15 @@
 // ============================================================================
 export const JOURNAL = [
   {
+    version: '3.18.0',
+    date: '11/12/2026',
+    titre: 'Menu du bas en loupe de verre',
+    points: [
+      'La pastille devient une loupe de verre qui grossit et s’étire quand elle change d’onglet',
+      'On peut la faire glisser du doigt d’un onglet à l’autre',
+    ],
+  },
+  {
     version: '3.17.0',
     date: '11/12/2026',
     titre: 'Menu du bas plus vivant',
