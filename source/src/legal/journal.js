@@ -5,6 +5,14 @@
 // ============================================================================
 export const JOURNAL = [
   {
+    version: '3.16.0',
+    date: '11/12/2026',
+    titre: 'Nouvelle ambiance',
+    points: [
+      'Fond profond avec des lueurs douces, cartes en verre, titres et chiffres plus fins, sur tous les écrans, en clair comme en sombre',
+    ],
+  },
+  {
     version: '3.15.0',
     date: '11/11/2026',
     titre: 'Prête pour une démonstration',
