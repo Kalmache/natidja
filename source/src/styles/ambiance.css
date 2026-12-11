@@ -36,19 +36,57 @@ body { background-size: 100% 100vh; }
 /* Écriture : titres et chiffres plus fins (l'attestation garde son style officiel). */
 .hero__title { font-weight: 300; letter-spacing: -0.035em; }
 .stat__value { font-weight: 300; letter-spacing: -0.03em; }
-/* Barre d'onglets « verre » + pastille qui glisse (MMBT, décembre 2026).
-   Variables à régler par appli : --bv-fond (verre de la barre), --bv-pastille (couleur de la pastille), --bv-actif (texte de l'onglet actif). */
-.bv-barre { isolation: isolate; }
-.bv-barre > :not(.bv-pastille):not(#bv-x) { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
+/* Barre d'onglets « verre » + pastille-loupe (MMBT, décembre 2026), façon Hoor sur iPhone.
+   Variables à régler par appli : --bv-pastille (intérieur de la loupe).
+   Logique :
+   - la pastille est une loupe de verre : intérieur sombre, liseré clair irisé (reflets arc-en-ciel discrets), reflet en haut ;
+   - au toucher / pendant le trajet (classe bv-loupe sur la barre), elle grossit et déborde un peu de la barre ;
+   - pendant le trajet elle s'étire entre l'ancien et le nouvel onglet (classe bv-etire), puis se pose avec un rebond ;
+   - au doigt (bv-doigt), elle suit le doigt sans retard. */
+.bv-barre { isolation: isolate; overflow: visible !important; }
+.bv-barre > :not(.bv-pastille):not(#bv-x) { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; transition: color .18s, scale .25s cubic-bezier(.3, 1.5, .5, 1); }
+.bv-barre > .bv-sous:not(#bv-x) { scale: 1.08; }
 .bv-pastille {
   position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 999px;
-  background: var(--bv-pastille, rgba(255,255,255,.14));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.18), 0 6px 18px -8px rgba(0,0,0,.45);
-  transition: transform .46s cubic-bezier(.32, 1.32, .52, 1), width .46s cubic-bezier(.32, 1.32, .52, 1), opacity .2s, scale .22s ease;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.16), transparent 60%),
+    var(--bv-pastille, rgba(0,0,0,.5));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 8px 22px -8px rgba(0,0,0,.55);
+  transition:
+    transform .5s cubic-bezier(.3, 1.35, .45, 1),
+    width .5s cubic-bezier(.3, 1.35, .45, 1),
+    height .3s, opacity .2s,
+    scale .34s cubic-bezier(.3, 1.6, .5, 1);
   will-change: transform, width;
 }
+/* Le liseré irisé : un anneau d'un pixel et demi, peint avec un dégradé en cercle, découpé par un masque. */
+.bv-pastille::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from 200deg,
+    rgba(255,255,255,.75), rgba(140,220,255,.55), rgba(255,255,255,.12) 22%,
+    rgba(255,170,230,.45) 38%, rgba(255,255,255,.65) 50%, rgba(170,255,200,.5) 62%,
+    rgba(255,255,255,.1) 76%, rgba(255,220,150,.5) 88%, rgba(255,255,255,.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .55; transition: opacity .3s;
+}
+/* Reflet de lumière qui traverse la loupe quand elle bouge. */
+.bv-pastille::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.bv-loupe > .bv-pastille { scale: 1.14 1.22; }
+.bv-loupe > .bv-pastille::before { opacity: 1; }
+.bv-loupe > .bv-pastille::after { opacity: 1; }
+.bv-pastille.bv-etire { transition: transform .16s cubic-bezier(.4, 0, .6, 1), width .16s cubic-bezier(.4, 0, .6, 1), scale .34s cubic-bezier(.3, 1.6, .5, 1); }
+.bv-pastille.bv-doigt { transition: scale .34s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
 .bv-pastille.bv-sans { transition: none !important; }
-.bv-pastille.bv-appui { scale: 1.06; }
-@media (prefers-reduced-motion: reduce) { .bv-pastille { transition: opacity .2s; } }
+.bv-barre { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.bv-barre a, .bv-barre img { -webkit-user-drag: none; }
+@media (prefers-reduced-motion: reduce) { .bv-pastille { transition: opacity .2s; } .bv-loupe > .bv-pastille { scale: 1; } }
 /* Pastille qui glisse sous l'onglet actif (public/barre-verre.js). */
 .bottomnav { --bv-pastille: linear-gradient(135deg, var(--p-600), var(--p-700)); }
