@@ -5,6 +5,14 @@
 // ============================================================================
 export const JOURNAL = [
   {
+    version: '3.17.0',
+    date: '11/12/2026',
+    titre: 'Menu du bas plus vivant',
+    points: [
+      'Sur téléphone, une pastille glisse jusqu’à l’onglet choisi ; la page, elle, s’affiche toujours tout de suite',
+    ],
+  },
+  {
     version: '3.16.0',
     date: '11/12/2026',
     titre: 'Nouvelle ambiance',
