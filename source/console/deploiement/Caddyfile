@@ -22,3 +22,22 @@
 		-Server
 	}
 }
+
+# Relais pour les Comores : les réseaux mobiles comoriens n'arrivent pas à joindre l'hébergeur
+# américain (Render) de Pêcheurs et de Koli, mais ils joignent ce serveur OVH.
+# pecheurs.mmbt.fr et koli.mmbt.fr pointent ici (DNS OVH), et ce serveur relaie vers Render.
+pecheurs.mmbt.fr {
+	encode zstd gzip
+	reverse_proxy https://appli-pecheurs.onrender.com {
+		header_up Host appli-pecheurs.onrender.com
+		flush_interval -1
+	}
+}
+
+koli.mmbt.fr {
+	encode zstd gzip
+	reverse_proxy https://koli-karibu-yhxm.onrender.com {
+		header_up Host koli-karibu-yhxm.onrender.com
+		flush_interval -1
+	}
+}
