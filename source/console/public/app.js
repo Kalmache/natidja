@@ -91,8 +91,8 @@ function ecranConnexion() {
     const r = await api('POST', '/api/connexion', { nom: nom.value, motDePasse: mdp.value })
     if (r.ok) { etat = { ...etat, etape: r.json.etape, csrf: r.json.csrf }; message = null; afficher() } else dire('erreur', r.json?.erreur ?? 'Connexion impossible.')
   } },
-  h('h1', null, 'Console de publication'),
-  h('p', { class: 'doux' }, 'Ndeze Natidja — accès réservé aux responsables des examens.'),
+  h('h1', null, 'Connexion'),
+  h('p', { class: 'doux' }, 'Accès réservé aux responsables des examens.'),
   message && h('div', { class: `message ${message.type}`, role: 'alert' }, message.texte),
   h('label', { for: 'nom' }, 'Identifiant'), nom,
   h('label', { for: 'mdp' }, 'Mot de passe'), mdp,
@@ -477,6 +477,23 @@ function ecranCompte() {
       } }, 'Générer un nouveau secret'))), zone)
 }
 
+/** La page d'accueil (avant connexion) : à gauche l'identité du service et ses garanties, à droite le formulaire. */
+function pageAccueil(formulaire) {
+  const garantie = (titre, texte) => h('li', null, h('strong', null, titre), h('span', null, texte))
+  return h('div', { class: 'accueil' },
+    h('aside', { class: 'accueil-marque' },
+      h('div', { class: 'drapeau', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('b'), h('u')),
+      h('p', { class: 'accueil-sur' }, 'Résultats d’examens · Comores'),
+      h('p', { class: 'accueil-nom' }, 'Ndeze Natidja'),
+      h('p', { class: 'accueil-role' }, 'Console de publication des résultats'),
+      h('ul', { class: 'accueil-garanties' },
+        garantie('Double authentification', 'Mot de passe, puis code à 6 chiffres du téléphone.'),
+        garantie('Règle des deux personnes', 'Celui qui prépare un fichier ne peut pas le publier seul.'),
+        garantie('Tout est tracé', 'Chaque action est inscrite dans un journal infalsifiable.')),
+      h('p', { class: 'accueil-signature' }, 'Conçu et réalisé par ', h('strong', null, 'MMBT'))),
+    h('div', { class: 'accueil-formulaire' }, formulaire))
+}
+
 // ---------------------------------------------------------------- affichage
 let compteur = 0
 async function afficher() {
@@ -498,6 +515,8 @@ async function afficher() {
     if (etat.etape !== 'ok') return afficher()
     contenu = h('div', null, enTete(), onglets(), h('main', null, corps))
   }
+  // Avant la connexion : le formulaire est présenté à côté d'un panneau aux couleurs du service (plus de page vide).
+  if (etat.etape !== 'ok') contenu = pageAccueil(contenu)
   if (mien === compteur) racine.replaceChildren(contenu)
 }
 
