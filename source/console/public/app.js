@@ -58,6 +58,29 @@ const STATUTS = { proposee: 'À approuver', planifiee: 'Programmée', publiee: '
 const RESULTATS = { ADMIS: 'Admis', SECOND_GROUPE: 'Second groupe', AJOURNE: 'Ajourné' }
 const badge = (s) => h('span', { class: `badge ${s}` }, STATUTS[s] ?? s)
 
+// ---------------------------------------------------------------- fenêtre de confirmation
+// Remplace la fenêtre grise du navigateur (confirm) par une vraie fenêtre aux couleurs de la console.
+// Renvoie une promesse : true si la personne confirme, false si elle annule (bouton, touche Échap, clic à côté).
+function confirmer({ titre, texte, bouton = 'Confirmer', danger = false }) {
+  const boite = document.createElement('dialog')
+  if (typeof boite.showModal !== 'function') return Promise.resolve(confirm(`${titre}\n${texte ?? ''}`)) // très vieux navigateur
+  return new Promise((repondre) => {
+    let reponse = false
+    const fermer = (valeur) => { reponse = valeur; boite.close() }
+    boite.className = 'boite'
+    boite.append(
+      h('h3', null, titre),
+      texte && h('p', { class: 'doux' }, texte),
+      h('div', { class: 'boite-actions' },
+        h('button', { class: 'btn', type: 'button', onclick: () => fermer(false) }, 'Annuler'),
+        h('button', { class: `btn ${danger ? 'danger-plein' : 'primaire'}`, type: 'button', onclick: () => fermer(true) }, bouton)))
+    boite.addEventListener('click', (e) => { if (e.target === boite) fermer(false) }) // clic sur le fond sombre
+    boite.addEventListener('close', () => { boite.remove(); repondre(reponse) })
+    document.body.append(boite)
+    boite.showModal()
+  })
+}
+
 // ---------------------------------------------------------------- écrans de connexion
 function ecranConnexion() {
   const nom = h('input', { type: 'text', id: 'nom', autocomplete: 'username', required: true, autocapitalize: 'none', value: dernierNom })
@@ -312,7 +335,7 @@ async function ecranDetail() {
   const agir = async (action, corps = {}) => {
     const rep = await api('POST', `/api/propositions/${p.id}/${action}`, corps)
     if (rep.ok) return dire('succes', { approuver: 'Approbation enregistrée.', refuser: 'Proposition refusée.', annuler: 'Proposition annulée.', 'mise-en-ligne': 'Mise en ligne réussie : le site public se met à jour dans quelques instants.' }[action])
-    if (rep.json?.code === 'base_modifiee' && confirm(`${rep.json.erreur}\n\nRemplacer malgré tout la version publiée ?`)) return agir(action, { ...corps, confirmerEcrasement: true })
+    if (rep.json?.code === 'base_modifiee' && await confirmer({ titre: 'Remplacer la version publiée ?', texte: rep.json.erreur, bouton: 'Remplacer', danger: true })) return agir(action, { ...corps, confirmerEcrasement: true })
     dire('erreur', rep.json?.erreur ?? 'Action impossible.')
   }
 
@@ -340,12 +363,12 @@ async function ecranDetail() {
     p.statut === 'proposee' && monRole('approbateur') && (p.auteur.nom === moi
       ? h('div', { class: 'message info' }, 'Règle des deux personnes : vous avez déposé ce fichier, un AUTRE responsable doit l’approuver.')
       : h('div', { class: 'carte' }, h('h3', null, 'Décision'),
-        h('p', null, h('button', { class: 'btn primaire', onclick: () => confirm(`Publier maintenant ${a.total} candidats pour ${p.session} ?\nL’ancienne version sera sauvegardée.`) && agir('approuver') }, 'Approuver et publier maintenant')),
+        h('p', null, h('button', { class: 'btn primaire', onclick: async () => (await confirmer({ titre: `Publier maintenant ${a.total} candidats ?`, texte: `Examen ${p.session}. L’ancienne version sera sauvegardée automatiquement.`, bouton: 'Publier' })) && agir('approuver') }, 'Approuver et publier maintenant')),
         h('label', { for: 'quand' }, 'Ou programmer la publication'), zoneHeure,
         h('p', null, h('button', { class: 'btn', onclick: () => { if (!zoneHeure.value) return dire('erreur', 'Choisissez la date et l’heure.'); agir('approuver', { publierA: new Date(zoneHeure.value).toISOString() }) } }, 'Approuver et programmer')),
         h('label', { for: 'motif' }, 'Ou refuser'), motif,
         h('p', null, h('button', { class: 'btn danger', onclick: () => agir('refuser', { motif: motif.value }) }, 'Refuser')))),
-    actif && (p.auteur.nom === moi || monRole('admin')) && h('p', null, h('button', { class: 'btn danger', onclick: () => confirm('Annuler cette proposition ?') && agir('annuler') }, 'Annuler la proposition')))
+    actif && (p.auteur.nom === moi || monRole('admin')) && h('p', null, h('button', { class: 'btn danger', onclick: async () => (await confirmer({ titre: 'Annuler cette proposition ?', texte: 'Elle ne pourra plus être approuvée. Le fichier devra être déposé à nouveau.', bouton: 'Annuler la proposition', danger: true })) && agir('annuler') }, 'Annuler la proposition')))
 }
 
 /** Bloc « Mise en ligne » : l'envoi des fichiers publiés vers le site public. */
