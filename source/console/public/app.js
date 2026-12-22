@@ -478,6 +478,19 @@ function ecranCompte() {
 }
 
 /**
+ * Le bas de page, le même que sur le site Natidja et les autres applis MMBT :
+ * « © 2026 MMBT. Tous droits réservés. Conçu par MMBT » (MMBT scintille aux couleurs du drapeau et
+ * mène à mmbt.fr), puis les pages légales, qui s'ouvrent sur le site public dans un nouvel onglet.
+ */
+function piedMmbt(classe) {
+  const dehors = { target: '_blank', rel: 'noopener noreferrer' }
+  const legal = (nom, page) => h('a', { href: `https://natidja.mmbt.fr/#/legal/${page}`, ...dehors }, nom)
+  return h('footer', { class: `pied-mmbt ${classe}` },
+    h('span', null, '© 2026 MMBT. Tous droits réservés. Conçu par ', h('a', { class: 'mmbt-sig', href: 'https://mmbt.fr', ...dehors, title: 'Ouvrir mmbt.fr' }, 'MMBT')),
+    h('span', { class: 'pied-liens' }, legal('Mentions légales', 'mentions'), legal('Confidentialité', 'privacy'), legal('Licence', 'licence'), h('a', { href: 'mailto:contact@mmbt.fr' }, 'contact@mmbt.fr')))
+}
+
+/**
  * Le drapeau de l'Union des Comores, dessiné en SVG (même tracé que sur le site public) :
  * 4 bandes (jaune, blanc, rouge, bleu), triangle vert côté mât, croissant blanc et 4 étoiles.
  * Construit élément par élément : aucune image à charger, la politique de sécurité n'en autorise pas.
@@ -512,7 +525,7 @@ function pageAccueil(formulaire) {
         garantie('Double authentification', 'Mot de passe, puis code à 6 chiffres du téléphone.'),
         garantie('Règle des deux personnes', 'Celui qui prépare un fichier ne peut pas le publier seul.'),
         garantie('Tout est tracé', 'Chaque action est inscrite dans un journal infalsifiable.')),
-      h('p', { class: 'accueil-signature' }, 'Conçu et réalisé par ', h('strong', null, 'MMBT'))),
+      piedMmbt('accueil-pied')),
     h('div', { class: 'accueil-formulaire' }, formulaire))
 }
 
@@ -535,7 +548,7 @@ async function afficher() {
     }
     if (mien !== compteur) return // un affichage plus récent a pris le relais
     if (etat.etape !== 'ok') return afficher()
-    contenu = h('div', null, enTete(), onglets(), h('main', null, corps))
+    contenu = h('div', { class: 'page' }, enTete(), onglets(), h('main', null, corps), piedMmbt('pied'))
   }
   // Avant la connexion : le formulaire est présenté à côté d'un panneau aux couleurs du service (plus de page vide).
   if (etat.etape !== 'ok') contenu = pageAccueil(contenu)
