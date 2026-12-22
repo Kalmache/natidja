@@ -383,14 +383,62 @@ function miseEnLigne(p, monRole, agir) {
     (monRole('approbateur') || monRole('admin')) && h('p', null, h('button', { class: 'btn primaire', onclick: () => agir('mise-en-ligne') }, 'Réessayer la mise en ligne')))
 }
 
+// Le journal garde des codes techniques (« connexion_mdp_ok ») : on les montre en français clair.
+// [texte affiché, gravité] — gravité : ok (vert), alerte (orange), danger (rouge), ou rien (gris).
+const ACTIONS_JOURNAL = {
+  connexion_mdp_ok: ['Mot de passe accepté'], connexion_ok: ['Connexion réussie (code à 6 chiffres validé)', 'ok'], deconnexion: ['Déconnexion'],
+  connexion_echec: ['Connexion refusée (mauvais identifiant ou mot de passe)', 'alerte'], connexion_bloquee: ['Connexion bloquée (trop d’essais)', 'danger'], totp_echec: ['Code à 6 chiffres refusé', 'alerte'],
+  mdp_change: ['Mot de passe changé'], mdp_change_echec: ['Changement de mot de passe refusé', 'alerte'], totp_renouvele: ['Double authentification renouvelée'],
+  mdp_oubli_envoye: ['Mot de passe oublié : lien envoyé par e-mail'], mdp_oubli_echec_envoi: ['Mot de passe oublié : e-mail non envoyé', 'alerte'], mdp_oubli_inconnu: ['Mot de passe oublié : compte inconnu', 'alerte'],
+  mdp_reinitialise: ['Mot de passe réinitialisé par le lien'], mdp_reinit_echec: ['Réinitialisation du mot de passe refusée', 'alerte'],
+  session_creee: ['Session d’examen créée'], proposition_creee: ['Fichier déposé et vérifié'], proposition_rejetee: ['Fichier refusé (erreurs)', 'alerte'],
+  approbation: ['Proposition approuvée', 'ok'], approbation_refusee_auteur: ['Approbation refusée : règle des deux personnes', 'danger'], refus: ['Proposition refusée'], annulation: ['Proposition annulée'],
+  publication_ok: ['Résultats publiés', 'ok'], publication_echec: ['Échec de la publication', 'danger'], mise_en_ligne_ok: ['Envoyé vers le site public', 'ok'], mise_en_ligne_echec: ['Échec de l’envoi vers le site public', 'danger'],
+  acces_refuse: ['Accès refusé (rôle insuffisant)', 'danger'], purge_donnees: ['Anciennes données effacées (durée de conservation)'], audit_archive: ['Ancien journal archivé'],
+}
+/** Les détails d'une entrée, en phrases courtes (au lieu du texte brut entre accolades). */
+function detailsJournal(d) {
+  if (!d || typeof d !== 'object') return ''
+  const morceaux = []
+  if (d.session) morceaux.push(`examen ${d.session}`)
+  if (d.candidats !== undefined) morceaux.push(`${d.candidats} candidats`)
+  if (d.fichier) morceaux.push(`fichier « ${d.fichier} »`)
+  if (d.erreurs !== undefined) morceaux.push(`${d.erreurs} erreur(s)`)
+  if (d.publierA) morceaux.push(d.publierA === 'immediate' ? 'publication immédiate' : `publication prévue le ${date(d.publierA)}`)
+  if (d.fichiers !== undefined) morceaux.push(`${d.fichiers} fichiers envoyés`)
+  if (d.commit) morceaux.push(`modification ${d.commit}`)
+  if (d.motif) morceaux.push(`motif : ${d.motif}`)
+  if (d.erreur) morceaux.push(String(d.erreur))
+  if (d.vers) morceaux.push(`vers ${d.vers}`)
+  if (d.route) morceaux.push(d.route)
+  if (d.propositions !== undefined) morceaux.push(`${d.propositions} proposition(s)`)
+  if (typeof d.id === 'string') morceaux.push(`réf. ${d.id.slice(0, 8)}`)
+  return morceaux.join(' · ')
+}
+
+const ROLES_LISIBLES = { preparateur: 'préparateur', approbateur: 'approbateur', admin: 'administrateur' }
+/** Qui a agi : le titre du compte en gras (« Secrétariat général »), puis l'identifiant et le rôle en petit. */
+function compteJournal(e, titres) {
+  if (!e.utilisateur) return '—'
+  const titre = titres?.[e.utilisateur]
+  const roles = (e.roles ?? []).map((x) => ROLES_LISIBLES[x] ?? x).join(', ')
+  const precision = [titre ? e.utilisateur : null, roles].filter(Boolean).join(' · ')
+  return h('div', null, h('strong', null, titre ?? e.utilisateur), precision && h('div', { class: 'doux petit' }, precision))
+}
+
 async function ecranJournal() {
   const r = await api('GET', '/api/audit')
   if (!r.ok) return h('div', { class: 'message erreur' }, r.json?.erreur ?? 'Accès refusé.')
   const v = r.json.verification
   return h('div', null, h('h2', null, 'Journal d’audit'),
-    h('div', { class: `message ${v.ok ? 'succes' : 'erreur'}` }, v.ok ? `Chaîne intacte (${v.lignes} entrées vérifiées).` : `⚠ ALTÉRATION DÉTECTÉE : ${v.erreur}`),
-    h('div', { class: 'carte' }, h('table', null, h('thead', null, h('tr', null, ['Date', 'Utilisateur', 'Action', 'Détails', 'Adresse'].map((t) => h('th', null, t)))),
-      h('tbody', null, r.json.entrees.map((e) => h('tr', null, h('td', null, date(e.t)), h('td', null, e.utilisateur ?? '—'), h('td', null, e.action), h('td', null, JSON.stringify(e.details)), h('td', null, e.ip)))))))
+    h('p', { class: 'doux' }, 'Chaque action faite dans la console est inscrite ici, avec son auteur et son heure. Personne ne peut modifier ou effacer une ligne sans que cela se voie.'),
+    h('div', { class: `message ${v.ok ? 'succes' : 'erreur'}` }, v.ok ? `Journal intact : ${v.lignes} entrées vérifiées, aucune modification détectée.` : `⚠ ALTÉRATION DÉTECTÉE : ${v.erreur}`),
+    h('div', { class: 'carte' }, h('table', null, h('thead', null, h('tr', null, ['Date', 'Compte', 'Action', 'Détails', 'Adresse'].map((t) => h('th', null, t)))),
+      h('tbody', null, r.json.entrees.map((e) => {
+        const [libelle, gravite] = ACTIONS_JOURNAL[e.action] ?? [String(e.action).replace(/_/g, ' ')]
+        return h('tr', null, h('td', null, date(e.t)), h('td', null, compteJournal(e, r.json.titres)),
+          h('td', null, h('span', { class: `jr ${gravite ? `jr--${gravite}` : ''}` }, libelle)), h('td', { class: 'doux' }, detailsJournal(e.details) || '—'), h('td', { class: 'doux' }, e.ip || '—'))
+      })))))
 }
 
 function ecranCompte() {

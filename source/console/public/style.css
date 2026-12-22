@@ -85,3 +85,9 @@ dialog.boite p { margin: 0; }
   dialog.boite[open] { animation: boite-entre 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes boite-entre { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 }
+
+/* ---- Journal d'audit : action en clair, avec une pastille de couleur selon la gravité ---- */
+.jr { font-weight: 600; }
+.jr::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: #c4cdc9; vertical-align: 1px; }
+.jr--ok::before { background: var(--ok); } .jr--alerte::before { background: #d97706; } .jr--danger::before { background: var(--danger); }
+.petit { font-size: 0.8rem; }

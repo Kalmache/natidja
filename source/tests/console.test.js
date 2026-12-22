@@ -22,6 +22,8 @@ const avancer = (ms) => (maintenant += ms)
 
 // ----------------------------------------------------------------- jeu de données
 const configReelle = JSON.parse(readFileSync(DONNEES_REELLES + 'exams.json', 'utf8'))
+// Les sessions en brouillon créées depuis la vraie console (ex. bac-2027) ne doivent pas gêner les tests : on part des sessions publiées.
+configReelle.sessions = configReelle.sessions.filter((x) => x.status !== 'DRAFT')
 const base = readdirSync(DONNEES_REELLES + 'bac-2026/numeros')
   .flatMap((f) => JSON.parse(readFileSync(DONNEES_REELLES + 'bac-2026/numeros/' + f, 'utf8')))
   .sort((a, b) => (a.tableNumber < b.tableNumber ? -1 : 1))
