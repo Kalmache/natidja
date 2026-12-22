@@ -91,3 +91,33 @@ dialog.boite p { margin: 0; }
 .jr::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: #c4cdc9; vertical-align: 1px; }
 .jr--ok::before { background: var(--ok); } .jr--alerte::before { background: #d97706; } .jr--danger::before { background: var(--danger); }
 .petit { font-size: 0.8rem; }
+
+/* Page d'accueil (avant connexion) : deux colonnes sur ordinateur, une seule sur téléphone. */
+.accueil { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.accueil-marque { color: #fff; padding: clamp(32px, 6vw, 96px); display: flex; flex-direction: column; justify-content: center; background: radial-gradient(900px 600px at 85% 8%, #3a9d2355, transparent 60%), radial-gradient(800px 520px at 0% 100%, #3d4fb355, transparent 60%), linear-gradient(145deg, #052e24, #065f46 60%, #047857); }
+.accueil-marque p { margin: 0; }
+.accueil-sur { font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.8; font-weight: 600; }
+.accueil-nom { font-size: clamp(2.4rem, 4.4vw, 4.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-top: 10px !important; }
+.accueil-role { font-size: clamp(1.1rem, 1.5vw, 1.45rem); color: #fcd116; font-weight: 600; margin-top: 10px !important; }
+.accueil-garanties { list-style: none; padding: 0; margin: clamp(28px, 5vh, 56px) 0; display: grid; gap: 18px; max-width: 520px; }
+.accueil-garanties li { padding-left: 18px; border-left: 3px solid #ffffff55; display: grid; gap: 2px; }
+.accueil-garanties strong { font-size: 1.05rem; }
+.accueil-garanties span { opacity: 0.85; font-size: 0.95rem; }
+.accueil-signature { font-size: 0.85rem; opacity: 0.85; padding-top: 18px; border-top: 1px solid #ffffff33; max-width: 520px; }
+.accueil-signature strong { letter-spacing: 0.14em; color: #fcd116; }
+.accueil-formulaire { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+.accueil-formulaire .connexion { width: 100%; max-width: 440px; margin: 0; padding: 32px; border-radius: 18px; box-shadow: 0 24px 60px -30px #064e3b66; }
+.accueil-formulaire .connexion input { max-width: none; }
+/* Le drapeau, dessiné en CSS (aucune image : la politique de sécurité n'en charge pas). */
+.drapeau { position: relative; width: 84px; height: 50px; border-radius: 8px; overflow: hidden; display: grid; grid-template-rows: repeat(4, 1fr); box-shadow: 0 10px 24px #0006; margin-bottom: clamp(24px, 5vh, 48px); }
+.drapeau i:nth-child(1) { background: #fcd116; } .drapeau i:nth-child(2) { background: #fff; } .drapeau i:nth-child(3) { background: #ce1126; } .drapeau i:nth-child(4) { background: #3d4fb3; }
+.drapeau b { position: absolute; inset: 0; background: #3a9d23; clip-path: polygon(0 0, 45% 50%, 0 100%); }
+.drapeau u { position: absolute; left: 5px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; box-shadow: -3px 0 0 0 #fff; }
+@media (max-width: 860px) {
+  .accueil { grid-template-columns: 1fr; min-height: 0; }
+  .accueil-marque { padding: 28px 22px; }
+  .accueil-garanties { display: none; }
+  .drapeau { margin-bottom: 16px; }
+  .accueil-signature { margin-top: 16px !important; }
+  .accueil-formulaire { padding: 20px 12px 40px; align-items: flex-start; }
+}
