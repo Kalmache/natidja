@@ -395,11 +395,19 @@ const ACTIONS_JOURNAL = {
   approbation: ['Proposition approuvée', 'ok'], approbation_refusee_auteur: ['Approbation refusée : règle des deux personnes', 'danger'], refus: ['Proposition refusée'], annulation: ['Proposition annulée'],
   publication_ok: ['Résultats publiés', 'ok'], publication_echec: ['Échec de la publication', 'danger'], mise_en_ligne_ok: ['Envoyé vers le site public', 'ok'], mise_en_ligne_echec: ['Échec de l’envoi vers le site public', 'danger'],
   acces_refuse: ['Accès refusé (rôle insuffisant)', 'danger'], purge_donnees: ['Anciennes données effacées (durée de conservation)'], audit_archive: ['Ancien journal archivé'],
+  utilisateur_cree: ['Compte créé'], utilisateur_reinitialise: ['Compte réinitialisé (nouveau mot de passe provisoire)'],
+  utilisateur_affichage: ['Titre du compte modifié'], utilisateur_courriel: ['Adresse e-mail du compte modifiée'],
 }
+// Les deux auteurs qui ne sont pas des personnes : les commandes tapées sur le serveur, et les tâches automatiques.
+const AUTEURS_TECHNIQUES = { cli: ['Administration du serveur', 'commande tapée sur le serveur'], systeme: ['Console (automatique)', 'tâche automatique'] }
 /** Les détails d'une entrée, en phrases courtes (au lieu du texte brut entre accolades). */
 function detailsJournal(d) {
   if (!d || typeof d !== 'object') return ''
   const morceaux = []
+  if (d.nom) morceaux.push(`compte ${d.nom}`)
+  if (d.affichage) morceaux.push(`nouveau titre : « ${d.affichage} »`)
+  if (Array.isArray(d.roles)) morceaux.push(`rôle : ${d.roles.map((x) => ROLES_LISIBLES[x] ?? x).join(', ')}`)
+  if (d.courriel) morceaux.push(`e-mail ${d.courriel}`)
   if (d.session) morceaux.push(`examen ${d.session}`)
   if (d.candidats !== undefined) morceaux.push(`${d.candidats} candidats`)
   if (d.fichier) morceaux.push(`fichier « ${d.fichier} »`)
@@ -420,6 +428,8 @@ const ROLES_LISIBLES = { preparateur: 'préparateur', approbateur: 'approbateur'
 /** Qui a agi : le titre du compte en gras (« Secrétariat général »), puis l'identifiant et le rôle en petit. */
 function compteJournal(e, titres) {
   if (!e.utilisateur) return '—'
+  const technique = AUTEURS_TECHNIQUES[e.utilisateur]
+  if (technique) return h('div', null, h('strong', null, technique[0]), h('div', { class: 'doux petit' }, technique[1]))
   const titre = titres?.[e.utilisateur]
   const roles = (e.roles ?? []).map((x) => ROLES_LISIBLES[x] ?? x).join(', ')
   const precision = [titre ? e.utilisateur : null, roles].filter(Boolean).join(' · ')
