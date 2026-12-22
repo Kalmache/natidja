@@ -103,8 +103,6 @@ dialog.boite p { margin: 0; }
 .accueil-garanties li { padding-left: 18px; border-left: 3px solid #ffffff55; display: grid; gap: 2px; }
 .accueil-garanties strong { font-size: 1.05rem; }
 .accueil-garanties span { opacity: 0.85; font-size: 0.95rem; }
-.accueil-signature { font-size: 0.85rem; opacity: 0.85; padding-top: 18px; border-top: 1px solid #ffffff33; max-width: 520px; }
-.accueil-signature strong { letter-spacing: 0.14em; color: #fcd116; }
 .accueil-formulaire { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
 .accueil-formulaire .connexion { width: 100%; max-width: 440px; margin: 0; padding: 32px; border-radius: 18px; box-shadow: 0 24px 60px -30px #064e3b66; }
 .accueil-formulaire .connexion input { max-width: none; }
@@ -115,6 +113,18 @@ dialog.boite p { margin: 0; }
   .accueil-marque { padding: 28px 22px; }
   .accueil-garanties { display: none; }
   .drapeau { width: 110px; margin-bottom: 16px; }
-  .accueil-signature { margin-top: 16px !important; }
   .accueil-formulaire { padding: 20px 12px 40px; align-items: flex-start; }
 }
+
+/* Bas de page MMBT (même ligne que sur le site Natidja). « MMBT » scintille aux couleurs du drapeau. */
+.pied-mmbt { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+.pied-mmbt a { color: inherit; font-weight: 700; text-decoration: none; } .pied-mmbt a:hover { text-decoration: underline; }
+.pied-liens { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.mmbt-sig { font-weight: 900 !important; letter-spacing: 0.08em; background: linear-gradient(100deg, #b8860b 0%, #ce1126 40%, #3d4fb3 75%, #b8860b 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: reflet 6s linear infinite; }
+@keyframes reflet { to { background-position: -250% 0; } }
+@media (prefers-reduced-motion: reduce) { .mmbt-sig { animation: none; } }
+.page { min-height: 100vh; display: flex; flex-direction: column; } .page main { flex: 1; }
+.pied { padding: 16px clamp(20px, 3vw, 56px); border-top: 1px solid var(--bord); background: var(--carte); color: var(--doux); }
+.accueil-pied { color: #ffffffd9; padding-top: 18px; border-top: 1px solid #ffffff33; }
+.accueil-pied .mmbt-sig { background-image: linear-gradient(100deg, #fcd116 0%, #fff 30%, #ff8a9a 55%, #9db2ff 80%, #fcd116 100%); }
+@media (max-width: 860px) { .accueil-pied { margin-top: 16px; } }
