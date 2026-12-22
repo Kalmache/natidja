@@ -477,12 +477,34 @@ function ecranCompte() {
       } }, 'Générer un nouveau secret'))), zone)
 }
 
+/**
+ * Le drapeau de l'Union des Comores, dessiné en SVG (même tracé que sur le site public) :
+ * 4 bandes (jaune, blanc, rouge, bleu), triangle vert côté mât, croissant blanc et 4 étoiles.
+ * Construit élément par élément : aucune image à charger, la politique de sécurité n'en autorise pas.
+ */
+function drapeauComores() {
+  const ns = 'http://www.w3.org/2000/svg'
+  const el = (balise, attrs) => { const e = document.createElementNS(ns, balise); for (const [c, v] of Object.entries(attrs)) e.setAttribute(c, v); return e }
+  // Étoile à 5 branches : on alterne une pointe (rayon r) et un creux (rayon plus petit) autour du centre.
+  const etoile = (cx, cy, r) => Array.from({ length: 10 }, (_, i) => {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5
+    const rayon = i % 2 === 0 ? r : r * 0.42
+    return `${(cx + rayon * Math.cos(angle)).toFixed(2)},${(cy + rayon * Math.sin(angle)).toFixed(2)}`
+  }).join(' ')
+  const svg = el('svg', { class: 'drapeau', viewBox: '0 0 300 180', role: 'img', 'aria-label': 'Drapeau de l’Union des Comores' })
+  ;['#fcd116', '#ffffff', '#ce1126', '#3d4fb3'].forEach((couleur, i) => svg.append(el('rect', { x: 0, y: i * 45, width: 300, height: 45, fill: couleur })))
+  svg.append(el('polygon', { points: '0,0 135,90 0,180', fill: '#3a9d23' }),
+    el('circle', { cx: 40, cy: 90, r: 27, fill: '#fff' }), el('circle', { cx: 50, cy: 90, r: 24, fill: '#3a9d23' }),
+    ...[64.5, 81.5, 98.5, 115.5].map((y) => el('polygon', { points: etoile(60, y, 6.5), fill: '#fff' })))
+  return svg
+}
+
 /** La page d'accueil (avant connexion) : à gauche l'identité du service et ses garanties, à droite le formulaire. */
 function pageAccueil(formulaire) {
   const garantie = (titre, texte) => h('li', null, h('strong', null, titre), h('span', null, texte))
   return h('div', { class: 'accueil' },
     h('aside', { class: 'accueil-marque' },
-      h('div', { class: 'drapeau', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('b'), h('u')),
+      drapeauComores(),
       h('p', { class: 'accueil-sur' }, 'Résultats d’examens · Comores'),
       h('p', { class: 'accueil-nom' }, 'Ndeze Natidja'),
       h('p', { class: 'accueil-role' }, 'Console de publication des résultats'),

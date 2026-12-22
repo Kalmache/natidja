@@ -108,16 +108,13 @@ dialog.boite p { margin: 0; }
 .accueil-formulaire { display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
 .accueil-formulaire .connexion { width: 100%; max-width: 440px; margin: 0; padding: 32px; border-radius: 18px; box-shadow: 0 24px 60px -30px #064e3b66; }
 .accueil-formulaire .connexion input { max-width: none; }
-/* Le drapeau, dessiné en CSS (aucune image : la politique de sécurité n'en charge pas). */
-.drapeau { position: relative; width: 84px; height: 50px; border-radius: 8px; overflow: hidden; display: grid; grid-template-rows: repeat(4, 1fr); box-shadow: 0 10px 24px #0006; margin-bottom: clamp(24px, 5vh, 48px); }
-.drapeau i:nth-child(1) { background: #fcd116; } .drapeau i:nth-child(2) { background: #fff; } .drapeau i:nth-child(3) { background: #ce1126; } .drapeau i:nth-child(4) { background: #3d4fb3; }
-.drapeau b { position: absolute; inset: 0; background: #3a9d23; clip-path: polygon(0 0, 45% 50%, 0 100%); }
-.drapeau u { position: absolute; left: 5px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; box-shadow: -3px 0 0 0 #fff; }
+/* Le drapeau (SVG construit par app.js). */
+.drapeau { display: block; width: clamp(150px, 13vw, 220px); height: auto; border-radius: 10px; box-shadow: 0 14px 34px #0007; margin-bottom: clamp(24px, 5vh, 48px); }
 @media (max-width: 860px) {
   .accueil { grid-template-columns: 1fr; min-height: 0; }
   .accueil-marque { padding: 28px 22px; }
   .accueil-garanties { display: none; }
-  .drapeau { margin-bottom: 16px; }
+  .drapeau { width: 110px; margin-bottom: 16px; }
   .accueil-signature { margin-top: 16px !important; }
   .accueil-formulaire { padding: 20px 12px 40px; align-items: flex-start; }
 }
