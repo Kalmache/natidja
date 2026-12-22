@@ -549,7 +549,9 @@ export function creerConsole(options = {}) {
 
   route('GET', '/api/audit', 'ok', ['admin'], () => {
     const lignes = audit.lire()
-    return { verification: audit.verifier(), entrees: lignes.slice(-300).reverse() }
+    // Titres lisibles des comptes (« Secrétariat général ») : pour l'affichage seulement, l'identifiant reste la référence du journal.
+    const titres = Object.fromEntries(stockage.utilisateurs().filter((u) => u.affichage).map((u) => [u.nom, u.affichage]))
+    return { verification: audit.verifier(), entrees: lignes.slice(-300).reverse(), titres }
   })
 
   // ----------------------------------------------------- publication programmée
